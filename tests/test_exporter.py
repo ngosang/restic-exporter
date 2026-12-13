@@ -738,14 +738,17 @@ class TestResticCollector:
             == "068a07fc863fce525fc7ff6ccb22f102c98bcb8137d89430a1813b054a6626a0"
         )
 
-    def test_calc_snapshot_timestamp(self):
-        # Restic >= 0.14: '2023-01-12T06:59:33.1576588+01:00'
-        snapshot = {"time": "2023-01-12T06:59:33.1576588+01:00"}
-        assert ResticCollector.calc_snapshot_timestamp(snapshot) == 1673503173.0
-
-        # Restic 0.12: '2023-02-01T14:14:19.30760523Z'
-        snapshot["time"] = "2023-02-01T14:14:19.30760523Z"
-        assert ResticCollector.calc_snapshot_timestamp(snapshot) == 1675257259.0
+    @pytest.mark.parametrize(
+        ("snapshot_time", "expected"),
+        [
+            ("2023-01-12T06:59:33.1576588+01:00", 1673503173.0),
+            ("2023-02-01T14:14:19.30760523Z", 1675260859.0),
+            ("2026-12-13T09:55:58.374997489-05:00", 1797173758.0),
+            ("2026-12-13T14:55:58.374997489Z", 1797173758.0),
+        ],
+    )
+    def test_calc_snapshot_timestamp(self, snapshot_time, expected):
+        assert ResticCollector.calc_snapshot_timestamp({"time": snapshot_time}) == expected
 
     def test_calc_snapshot_stats(self):
         snapshot = {

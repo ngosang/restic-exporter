@@ -538,7 +538,7 @@ class ResticCollector(Collector):
 
     @staticmethod
     def calc_snapshot_timestamp(snapshot: dict) -> float:
-        return time.mktime(datetime.datetime.fromisoformat(snapshot["time"]).timetuple())
+        return datetime.datetime.fromisoformat(snapshot["time"]).replace(microsecond=0).timestamp()
 
     @staticmethod
     def calc_snapshot_stats(snapshot: dict) -> ResticStats | None:
